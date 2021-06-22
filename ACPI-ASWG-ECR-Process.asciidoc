@@ -1,0 +1,31 @@
+1) ECR must be created first in **https://drive.google.com/drive/folders/1l8Jx81Ab6heLFxXg3flWkYDcpLr9upO7[DRAFT]** folder in google drive and sent for review from the RISCV community preferably with a PoC.
+
+2) After the RISCV community review and a PoC completed, the ECR should be kept in the **https://drive.google.com/drive/folders/13PeNQO6cWsZV83OT9UVGpowbRJfE1OF7[ASWG_REVIEW]** folder and sent for the UEFI ASWG review by a promoter/contributor member of UEFI.
+
+3) After incorporating feedback and once ASWG finally approves the ECR, it should be moved to the **https://drive.google.com/drive/folders/1ZwNpHKsTS6x0_PbDp6L60JjxTyR6HXaZ[ASWG_APPROVED]** folder in PDF format for future reference.
+
+Below Table should be updated whenever a new ECR needs to be created and taken through the review process.
+
+[cols="3,1,3", width=95%, align="center", options="header"]
+|===
+|Name of the ECR                                                                                       | Status  | Description
+|https://drive.google.com/file/d/1ZVQam2X_GfoQB-xLDNWY_aw7bWa7bNpq/view?usp=sharing[MADT_AIA_ECR]      | DRAFT   | This ECR updates the MADT
+                                                                                                                   table with structures 
+                                                                                                                   required for RISCV 
+                                                                                                                   interrupt controllers                                                                                      
+|https://drive.google.com/file/d/1jeUW-GjMqu4nHqt_TqdqC1u7eVpSp2on/view?usp=sharing[ACLINT_MTIMER_ECR] | DRAFT   | This ECR introduces new 
+                                                                                                                   RTDT table to describe the
+                                                                                                                   ACLINT MTIMER information.
+|===
+
+Possible Status for ECR
+
+* **DRAFT** : Under construction, not yet ready for RISCV community review
+
+* **RISCV_REVIEW** : ECR under RISCV Community review
+
+* **ASWG_REVIEW** : ECR approved by RISCV community and sent for the UEFI ASWG review.
+
+* **ASWG_APPROVED** : ECR approved by the ACPI ASWG, the final version
+
+* **REJECTED** : Rejected / cancelled
