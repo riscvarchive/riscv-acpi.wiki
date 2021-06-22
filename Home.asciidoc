@@ -1,0 +1,3 @@
+Welcome to the riscv-acpi wiki!
+
+# ACPI ASWG ECR Process
