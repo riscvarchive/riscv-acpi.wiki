@@ -24,3 +24,5 @@ Possible Status for ECR
 * **ASWG_APPROVED** : ECR approved by the ACPI ASWG, the final version
 
 * **REJECTED** : Rejected / cancelled
+
+image::https://github.com/riscv-non-isa/riscv-acpi/blob/master/acpi_ecr_process.png[UEFI_ASWG_ECR_PROCESS]
