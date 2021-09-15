@@ -9,8 +9,8 @@ Below Table should be updated whenever a new ECR needs to be created and taken t
 [cols="3,1,3,1", width=95%, align="center", options="header"]
 |===
 |Name of the ECR                                                                                       | Status  | Description   | Submitter
-|https://drive.google.com/file/d/1ZVQam2X_GfoQB-xLDNWY_aw7bWa7bNpq/view?usp=sharing[MADT_AIA_ECR]      | DRAFT   | MADT          | Sunil V L                                                                             
-|https://drive.google.com/file/d/1jeUW-GjMqu4nHqt_TqdqC1u7eVpSp2on/view?usp=sharing[ACLINT_MTIMER_ECR] | DRAFT   | ACLINT.MTIMER | Sunil V L
+|https://drive.google.com/file/d/1ZVQam2X_GfoQB-xLDNWY_aw7bWa7bNpq/view?usp=sharing[MADT_AIA_ECR]      | DRAFT   | Interrupt Controller | Sunil V L                                                                             
+|https://drive.google.com/file/d/1jeUW-GjMqu4nHqt_TqdqC1u7eVpSp2on/view?usp=sharing[RTDT_ECR] | DRAFT   | Timer Description | Sunil V L
 |===
 
 Possible Status for ECR
