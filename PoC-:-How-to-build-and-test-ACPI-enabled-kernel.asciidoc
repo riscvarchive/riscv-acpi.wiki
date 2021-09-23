@@ -92,14 +92,14 @@ sudo losetup -D $loopdev
 
 # Running
 
-## With virtual-blk disks
+## With virtio-blk disks
 ----
 $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
 -bios $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
 -machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,x-h=true -smp 8  -m 2G  \
 -drive file=$WORK_DIR/buildroot/output/images/rootfs.ext2,format=raw,id=hd0 \
 -device virtio-blk-device,drive=hd0 \
--drive file=$WORK_DIR/buildroot/output/images/linux.iso,format=raw,id=hd1 \
+-drive file=$WORK_DIR/efi.img,format=raw,id=hd1 \
 -device virtio-blk-device,drive=hd1 \
 -device virtio-net-device,netdev=usernet \
 -netdev user,id=usernet,hostfwd=tcp::9990-:22
@@ -110,7 +110,7 @@ At EFI Shell:
 Shell> fs0:\Image root=/dev/vdb console=ttyS0 rootwait earlycon initrd=\rootfs.cpio
 ----
 
-## With virtual-scsi disks
+## With virtio-scsi disks
 ----
 $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
 -bios $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
@@ -120,7 +120,7 @@ $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
 -drive file=$WORK_DIR/buildroot/output/images/rootfs.ext2,format=raw,if=none,id=drive0 \
 -device virtio-scsi-pci,id=scsi1,num_queues=4 \
 -device scsi-hd,drive=drive1,bus=scsi0.0,channel=0,scsi-id=1,lun=0 \
--drive file=$WORK_DIR/buildroot/output/images/linux.iso,if=none,id=drive1 \
+-drive file=$WORK_DIR/efi.img,if=none,id=drive1 \
 -device virtio-net-device,netdev=usernet \
 -netdev user,id=usernet,hostfwd=tcp::9990-:22
 ----
