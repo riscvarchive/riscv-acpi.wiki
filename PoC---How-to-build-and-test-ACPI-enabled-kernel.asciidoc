@@ -1,0 +1,137 @@
+# Prerequisites:
+
+1) You will need to install a RISC-V toolchain. It is recomendded to install a toolchain from your distro. This can be done by using your distro’s installed (apt, dnf, pacman or something similar) and searching for riscv64 and installing gcc.
+
+2) https://risc-v-getting-started-guide.readthedocs.io/en/latest/linux-qemu.html#prerequisites
+
+# Getting the sources
+
+First, create a working directory, where we’ll download and build all the sources.
+
+----
+WORK_DIR=$PWD/riscv64-acpi
+mkdir -p $WORK_DIR
+cd $WORK_DIR
+----
+
+Then download all the required sources, which are:
+
+https://github.com/ventana-micro-systems/RISC-V-qemu/tree/acpi_v1_aia_v2[QEMU]
+
+https://github.com/ventana-micro-systems/RISC-V-edk2/tree/acpi_v1_aia_v1[edk2]
+
+https://github.com/ventana-micro-systems/RISC-V-edk2-platforms/tree/acpi_v1_aia_v1[edk2-platforms]
+
+https://github.com/ventana-micro-systems/RISC-V-Linux/tree/acpi_v1_aia_v1[Linux]
+
+----
+git clone --branch acpi_v1_aia_v2 https://github.com/ventana-micro-systems/RISC-V-qemu.git qemu
+git clone --branch acpi_v1_aia_v1 --recurse-submodules https://github.com/ventana-micro-systems/RISC-V-edk2.git tianocore/edk2
+git clone --branch acpi_v1_aia_v1 --recurse-submodules https://github.com/ventana-micro-systems/RISC-V-edk2-platforms.git tianocore/edk2-platforms
+git clone --branch acpi_v1_aia_v1 https://github.com/ventana-micro-systems/RISC-V-Linux.git linux
+----
+
+# Building
+
+Build QEMU with the RISC-V target:
+----
+cd qemu
+./configure --target-list=riscv64-softmmu
+make -j $(nproc)
+----
+
+Build Linux for the RISC-V target. 
+----
+cd linux
+make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- defconfig
+make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- -j $(nproc)
+----
+
+Build EDK2 firmware for the RISC-V target.
+----
+cd tianocore
+export WORKSPACE=`pwd`
+export GCC5_RISCV64_PREFIX=/usr/bin/riscv64-linux-gnu-
+export PACKAGES_PATH=$WORKSPACE/edk2:$WORKSPACE/edk2-platforms
+export EDK_TOOLS_PATH=$WORKSPACE/edk2/BaseTools
+source edk2/edksetup.sh
+make -C edk2/BaseTools clean
+make -C edk2/BaseTools
+make -C edk2/BaseTools/Source/C
+source edk2/edksetup.sh BaseTools
+build -a RISCV64 --buildtarget RELEASE -p Platform/Qemu/RiscvVirt/RiscvVirt.dsc -t GCC5
+----
+
+# Rootfs
+You can use any rootfs of your choice. This example uses buildroot.
+
+----
+git clone git@github.com:buildroot/buildroot.git
+cd buildroot
+make qemu_riscv64_virt_defconfig 
+make rootfs-cpio
+----
+# Create EFI partition and copy files.
+
+----
+fallocate -l 64M efi.img
+sgdisk -n 1:34: -t 1:EF00 $WORK_DIR//efi.img
+sudo losetup -fP $WORK_DIR//efi.img
+loopdev=`losetup -j $WORK_DIR/efi.img | awk -F: '{print $1}'`
+efi_part="$loopdev"p1
+sudo mkfs.msdos $efi_part
+mkdir -p /tmp/mnt
+sudo mount $efi_part /tmp/mnt/
+sudo cp $WORK_DIR/buildroot/output/images/rootfs.cpio /tmp/mnt/
+sudo cp $WORK_DIR/linux/arch/riscv/boot/Image /tmp/mnt/
+sudo umount /tmp/mnt
+sudo losetup -D $loopdev
+----
+
+
+# Running
+
+## With virtual-blk disks
+----
+$WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
+-bios $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
+-machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,x-h=true -smp 8  -m 2G  \
+-drive file=$WORK_DIR/buildroot/output/images/rootfs.ext2,format=raw,id=hd0 \
+-device virtio-blk-device,drive=hd0 \
+-drive file=$WORK_DIR/buildroot/output/images/linux.iso,format=raw,id=hd1 \
+-device virtio-blk-device,drive=hd1 \
+-device virtio-net-device,netdev=usernet \
+-netdev user,id=usernet,hostfwd=tcp::9990-:22
+----
+At EFI Shell:
+
+----
+Shell> fs0:\Image root=/dev/vdb console=ttyS0 rootwait earlycon initrd=\rootfs.cpio
+----
+
+## With virtual-scsi disks
+----
+$WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
+-bios $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
+-machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,x-h=true -smp 8  -m 2G \
+-device virtio-scsi-pci,id=scsi0,num_queues=4 \
+-device scsi-hd,drive=drive0,bus=scsi0.0,channel=0,scsi-id=0,lun=0 \
+-drive file=$WORK_DIR/buildroot/output/images/rootfs.ext2,format=raw,if=none,id=drive0 \
+-device virtio-scsi-pci,id=scsi1,num_queues=4 \
+-device scsi-hd,drive=drive1,bus=scsi0.0,channel=0,scsi-id=1,lun=0 \
+-drive file=$WORK_DIR/buildroot/output/images/linux.iso,if=none,id=drive1 \
+-device virtio-net-device,netdev=usernet \
+-netdev user,id=usernet,hostfwd=tcp::9990-:22
+----
+
+At EFI Shell
+
+----
+Shell> fs0:\Image root=/dev/sda console=ttyS0 rootwait earlycon initrd=\rootfs.cpio
+----
+
+
+
+
+
+
