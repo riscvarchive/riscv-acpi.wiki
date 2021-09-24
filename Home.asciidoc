@@ -1,3 +1,4 @@
 Welcome to the riscv-acpi wiki!
 
 # https://github.com/riscv/riscv-acpi/wiki/ACPI-ASWG-ECR-Process[ACPI ECR Process]
+# https://github.com/riscv-non-isa/riscv-acpi/wiki/PoC-:-How-to-build-and-test-ACPI-enabled-kernel[How to build and test ACPI PoC Changes]
