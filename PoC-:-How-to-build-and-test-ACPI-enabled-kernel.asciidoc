@@ -16,19 +16,19 @@ cd $WORK_DIR
 
 Then download all the required sources, which are:
 
-https://github.com/ventana-micro-systems/RISC-V-qemu/tree/acpi_v1_aia_v2[QEMU]
+https://github.com/ventana-micro-systems/RISC-V-qemu/tree/acpi_v3_aia_v5[QEMU]
 
 https://github.com/ventana-micro-systems/RISC-V-edk2/tree/acpi_v1_aia_v1[edk2]
 
-https://github.com/ventana-micro-systems/RISC-V-edk2-platforms/tree/acpi_v1_aia_v1[edk2-platforms]
+https://github.com/ventana-micro-systems/RISC-V-edk2-platforms/tree/acpi_v2_aia_v1[edk2-platforms]
 
-https://github.com/ventana-micro-systems/RISC-V-Linux/tree/acpi_v1_aia_v1[Linux]
+https://github.com/ventana-micro-systems/RISC-V-Linux/tree/acpi_v3_kvm_aia_v1[Linux]
 
 ----
-git clone --branch acpi_v1_aia_v2 https://github.com/ventana-micro-systems/RISC-V-qemu.git qemu
+git clone --branch acpi_v3_aia_v5 https://github.com/ventana-micro-systems/RISC-V-qemu.git qemu
 git clone --branch acpi_v1_aia_v1 --recurse-submodules https://github.com/ventana-micro-systems/RISC-V-edk2.git tianocore/edk2
-git clone --branch acpi_v1_aia_v1 --recurse-submodules https://github.com/ventana-micro-systems/RISC-V-edk2-platforms.git tianocore/edk2-platforms
-git clone --branch acpi_v1_aia_v1 https://github.com/ventana-micro-systems/RISC-V-Linux.git linux
+git clone --branch acpi_v2_aia_v1 --recurse-submodules https://github.com/ventana-micro-systems/RISC-V-edk2-platforms.git tianocore/edk2-platforms
+git clone --branch acpi_v3_kvm_aia_v1 https://github.com/ventana-micro-systems/RISC-V-Linux.git linux
 ----
 
 # Building
