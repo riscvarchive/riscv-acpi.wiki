@@ -9,7 +9,7 @@ Below Table should be updated whenever a new ECR needs to be created and taken t
 [cols="3,1,3,1", width=95%, align="center", options="header"]
 |===
 |Name of the ECR                                                                                       | Status  | Description   | Submitter
-|https://drive.google.com/file/d/1ZVQam2X_GfoQB-xLDNWY_aw7bWa7bNpq/view?usp=sharing[MADT_AIA_ECR]      | DRAFT   | Interrupt Controller info in MADT | Sunil V L                                                                             
+|https://docs.google.com/document/d/1rbdXsON4OMJ0QB3UvkfkIa8hdySbWArIKqPRUli7AU0/edit?usp=sharing[MADT_AIA_ECR]      | DRAFT   | Interrupt Controller info in MADT | Sunil V L                                                                             
 |https://docs.google.com/document/d/1Z0SJ_VUuAhTQbpr2-WmFN4AbzoXrKQfoeOnkThYDZEA/edit?usp=sharing[RTDT_REDT_ECR] | DRAFT   | Add references to RTDT and REDT | Sunil V L
 |===
 
