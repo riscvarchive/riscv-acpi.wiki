@@ -16,19 +16,22 @@ cd $WORK_DIR
 
 Then download all the required sources, which are:
 
-https://github.com/ventana-micro-systems/RISC-V-qemu/tree/acpi_v3_aia_v5[QEMU]
+https://github.com/ventanamicro/qemu/tree/dev-upstream[qemu]
 
-https://github.com/ventana-micro-systems/RISC-V-edk2/tree/acpi_v1_aia_v1[edk2]
+https://github.com/ventanamicro/opensbi/tree/dev-upstream[opensbi]
 
-https://github.com/ventana-micro-systems/RISC-V-edk2-platforms/tree/acpi_v2_aia_v1[edk2-platforms]
+https://github.com/ventanamicro/edk2/tree/dev-upstream[edk2]
 
-https://github.com/ventana-micro-systems/RISC-V-Linux/tree/acpi_v3_kvm_aia_v1[Linux]
+https://github.com/ventanamicro/edk2-platforms/tree/dev-upstream[edk2-platforms]
+
+https://github.com/ventanamicro/linux/tree/dev-upstream[linux]
 
 ----
-git clone --branch acpi_v3_aia_v5 https://github.com/ventana-micro-systems/RISC-V-qemu.git qemu
-git clone --branch acpi_v1_aia_v1 --recurse-submodules https://github.com/ventana-micro-systems/RISC-V-edk2.git tianocore/edk2
-git clone --branch acpi_v2_aia_v1 --recurse-submodules https://github.com/ventana-micro-systems/RISC-V-edk2-platforms.git tianocore/edk2-platforms
-git clone --branch acpi_v3_kvm_aia_v1 https://github.com/ventana-micro-systems/RISC-V-Linux.git linux
+git clone --branch dev-upstream https://github.com/ventanamicro/qemu.git qemu
+git clone --branch dev-upstream https://github.com/ventanamicro/opensbi.git opensbi
+git clone --branch dev-upstream --recurse-submodules https://github.com/ventanamicro/edk2.git tianocore/edk2
+git clone --branch dev-upstream --recurse-submodules https://github.com/ventanamicro/edk2-platforms.git tianocore/edk2-platforms
+git clone --branch dev-upstream https://github.com/ventanamicro/linux.git linux
 ----
 
 # Building
@@ -39,12 +42,10 @@ cd $WORK_DIR/qemu
 ./configure --target-list=riscv64-softmmu
 make -j $(nproc)
 ----
-
-Build Linux for the RISC-V target. 
+Build opensbi for the RISC-V target. 
 ----
-cd $WORK_DIR/linux
-make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- defconfig
-make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- -j $(nproc)
+cd $WORK_DIR/opensbi
+make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- make PLATFORM=generic
 ----
 
 Build EDK2 firmware for the RISC-V target.
@@ -59,7 +60,14 @@ make -C edk2/BaseTools clean
 make -C edk2/BaseTools
 make -C edk2/BaseTools/Source/C
 source edk2/edksetup.sh BaseTools
-build -a RISCV64 --buildtarget RELEASE -p Platform/Qemu/RiscvVirt/RiscvVirt.dsc -t GCC5
+build -a RISCV64 -buildtarget RELEASE -D FW_BASE_ADDRESS=0x80200000 -D EDK2_PAYLOAD_OFFSET -p Platform/Qemu/RiscvVirt/RiscvVirt.dsc -t GCC5
+----
+
+Build Linux for the RISC-V target. 
+----
+cd $WORK_DIR/linux
+make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- defconfig
+make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- -j $(nproc)
 ----
 
 # Rootfs
@@ -75,7 +83,7 @@ make rootfs-cpio
 # Create EFI partition and copy files.
 
 ----
-fallocate -l 64M efi.img
+fallocate -l 512M efi.img
 sgdisk -n 1:34: -t 1:EF00 $WORK_DIR/efi.img
 sudo losetup -fP $WORK_DIR/efi.img
 loopdev=`losetup -j $WORK_DIR/efi.img | awk -F: '{print $1}'`
@@ -83,7 +91,6 @@ efi_part="$loopdev"p1
 sudo mkfs.msdos $efi_part
 mkdir -p /tmp/mnt
 sudo mount $efi_part /tmp/mnt/
-sudo cp $WORK_DIR/buildroot/output/images/rootfs.cpio /tmp/mnt/
 sudo cp $WORK_DIR/linux/arch/riscv/boot/Image /tmp/mnt/
 sudo umount /tmp/mnt
 sudo losetup -D $loopdev
@@ -95,8 +102,9 @@ sudo losetup -D $loopdev
 ## With virtio-blk disks
 ----
 $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
--bios $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
--machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,x-h=true -smp 8  -m 2G  \
+-machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,sscofpmf=true -smp 8  -m 2G  \
+-bios $WORK_DIR/opensbi/build/platform/generic/firmware/fw_jump.elf \
+-kernel $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
 -drive file=$WORK_DIR/buildroot/output/images/rootfs.ext2,format=raw,id=hd0 \
 -device virtio-blk-device,drive=hd0 \
 -drive file=$WORK_DIR/efi.img,format=raw,id=hd1 \
@@ -107,14 +115,15 @@ $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
 At EFI Shell:
 
 ----
-Shell> fs0:\Image root=/dev/vdb console=ttyS0 rootwait earlycon initrd=\rootfs.cpio
+Shell> fs0:\Image root=/dev/vdb console=ttyS0 rootwait earlycon
 ----
 
 ## With virtio-scsi disks
 ----
 $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
--bios $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
--machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,x-h=true -smp 8  -m 2G \
+-machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,ssofpmf=true -smp 8  -m 2G \
+-bios $WORK_DIR/opensbi/build/platform/generic/firmware/fw_jump.elf \
+-kernel $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
 -device virtio-scsi-pci,id=scsi0,num_queues=4 \
 -device scsi-hd,drive=drive0,bus=scsi0.0,channel=0,scsi-id=0,lun=0 \
 -drive file=$WORK_DIR/buildroot/output/images/rootfs.ext2,format=raw,if=none,id=drive0 \
@@ -128,7 +137,7 @@ $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
 At EFI Shell
 
 ----
-Shell> fs0:\Image root=/dev/sda console=ttyS0 rootwait earlycon initrd=\rootfs.cpio
+Shell> fs0:\Image root=/dev/sda console=ttyS0 rootwait earlycon
 ----
 
 
