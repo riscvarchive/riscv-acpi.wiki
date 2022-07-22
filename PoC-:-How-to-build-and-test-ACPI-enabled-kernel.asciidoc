@@ -115,7 +115,7 @@ $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
 At EFI Shell:
 
 ----
-Shell> fs0:\Image root=/dev/vdb console=ttyS0 rootwait earlycon
+Shell> fs0:\Image root=/dev/vdb console=ttyS0 rootwait earlycon=uart8250,mmio,0x10000000
 ----
 
 ## With virtio-scsi disks
@@ -137,7 +137,7 @@ $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
 At EFI Shell
 
 ----
-Shell> fs0:\Image root=/dev/sda console=ttyS0 rootwait earlycon
+Shell> fs0:\Image root=/dev/sda console=ttyS0 rootwait earlycon=uart8250,mmio,0x10000000
 ----
 
 
