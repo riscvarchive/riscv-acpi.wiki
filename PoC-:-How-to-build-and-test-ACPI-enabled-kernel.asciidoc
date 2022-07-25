@@ -45,7 +45,7 @@ make -j $(nproc)
 Build opensbi for the RISC-V target. 
 ----
 cd $WORK_DIR/opensbi
-make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- make PLATFORM=generic
+make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- PLATFORM=generic
 ----
 
 Build EDK2 firmware for the RISC-V target.
@@ -60,7 +60,7 @@ make -C edk2/BaseTools clean
 make -C edk2/BaseTools
 make -C edk2/BaseTools/Source/C
 source edk2/edksetup.sh BaseTools
-build -a RISCV64 -buildtarget RELEASE -D FW_BASE_ADDRESS=0x80200000 -D EDK2_PAYLOAD_OFFSET -p Platform/Qemu/RiscvVirt/RiscvVirt.dsc -t GCC5
+build -a RISCV64 -b RELEASE -D FW_BASE_ADDRESS=0x80200000 -D EDK2_PAYLOAD_OFFSET -p Platform/Qemu/RiscvVirt/RiscvVirt.dsc -t GCC5
 ----
 
 Build Linux for the RISC-V target. 
@@ -78,7 +78,7 @@ cd $WORK_DIR/
 git clone git@github.com:buildroot/buildroot.git
 cd $WORK_DIR/buildroot
 make qemu_riscv64_virt_defconfig 
-make rootfs-cpio
+make rootfs-ext2
 ----
 # Create EFI partition and copy files.
 
@@ -121,7 +121,7 @@ Shell> fs0:\Image root=/dev/vdb console=ttyS0 rootwait earlycon=uart8250,mmio,0x
 ## With virtio-scsi disks
 ----
 $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
--machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,ssofpmf=true -smp 8  -m 2G \
+-machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,sscofpmf=true -smp 8  -m 2G \
 -bios $WORK_DIR/opensbi/build/platform/generic/firmware/fw_jump.elf \
 -kernel $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
 -device virtio-scsi-pci,id=scsi0,num_queues=4 \
