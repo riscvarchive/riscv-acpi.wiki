@@ -13,7 +13,6 @@ Below Table should be updated whenever a new ECR needs to be created and taken t
 |https://drive.google.com/file/d/1nP3nFiH4jkPMp6COOxP6123DCZKR-tia/view?usp=sharing[ACPI_RHCT_ECR] | ASWG_APPROVED   | Add RHCT Table | Sunil V L | https://github.com/riscv-non-isa/riscv-acpi/issues/16[16]
 |https://docs.google.com/document/d/1LBKD1gyi6kOfE3V2WiFOPz1h4MlmxHDj7vkjjfSygBo/edit?usp=sharing[ACPI_MADT_RINTC_AIA] | DRAFT   | Update RINTC structure for AIA | Sunil V L|
 |https://docs.google.com/document/d/1zDainvcxD14eawsyc3y1s78zP7ruefyGzcsP1bBak3w/edit?usp=sharing[ACPI_MADT_IMSIC_APLIC] | DRAFT   | Add IMSIC and APLIC structures in MADT | Sunil V L|
-|https://docs.google.com/document/d/1NdLJNr7RVEA7776sV-_jp3tZGq92Y_itEXkWUd_2YdA/edit?usp=sharing[ACPI_APLIC_NAMESPACE] | DRAFT   | Add APLIC namespace device | Sunil V L |
 |===
 
 Possible Status for ECR
