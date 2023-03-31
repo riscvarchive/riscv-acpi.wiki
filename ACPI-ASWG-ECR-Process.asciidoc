@@ -1,6 +1,6 @@
-1) ECR must be created first in **https://drive.google.com/drive/folders/1l8Jx81Ab6heLFxXg3flWkYDcpLr9upO7[DRAFT]** folder in google drive and sent for review from the RISCV community preferably with a PoC. Create a github issue with "CodeFirst_ECR" label.
+1) ECR must be created first in **https://drive.google.com/drive/folders/1l8Jx81Ab6heLFxXg3flWkYDcpLr9upO7[DRAFT]** folder in google drive and sent for review from the RISCV community with a PoC. Create a github issue with "CodeFirst_ECR" label.
 
-2) After the RISCV community review and a PoC completed, the ECR should be kept in the **https://drive.google.com/drive/folders/13PeNQO6cWsZV83OT9UVGpowbRJfE1OF7[ASWG_REVIEW]** folder and sent for the UEFI ASWG review by a promoter/contributor member of UEFI.
+2) After the RISCV community review, the ECR should be sent for the UEFI ASWG review by a promoter/contributor member of UEFI.
 
 3) After incorporating feedback and once ASWG finally approves the ECR, it should be moved to the **https://drive.google.com/drive/folders/1ZwNpHKsTS6x0_PbDp6L60JjxTyR6HXaZ[ASWG_APPROVED]** folder in PDF format for future reference.
 
@@ -11,15 +11,13 @@ Below Table should be updated whenever a new ECR needs to be created and taken t
 |Name of the ECR                                                                                       | Status  | Description   | Submitter | github issue ID
 |https://drive.google.com/file/d/1R6k4MshhN3WTT-hwqAquu5nX6xSEqK2l/view?usp=sharing[ACPI_MADT_RINTC_ECR]      | ASWG_APPROVED   | INTC Interrupt Controller info in MADT | Sunil V L   | https://github.com/riscv-non-isa/riscv-acpi/issues/15[15]                                                                          
 |https://drive.google.com/file/d/1nP3nFiH4jkPMp6COOxP6123DCZKR-tia/view?usp=sharing[ACPI_RHCT_ECR] | ASWG_APPROVED   | Add RHCT Table | Sunil V L | https://github.com/riscv-non-isa/riscv-acpi/issues/16[16]
-|https://docs.google.com/document/d/1zDainvcxD14eawsyc3y1s78zP7ruefyGzcsP1bBak3w/edit?usp=sharing[ACPI_MADT_AIA] | DRAFT   | Add AIA interrupt controller structures in MADT | Sunil V L|https://github.com/riscv-non-isa/riscv-acpi/issues/17[17]
-|https://docs.google.com/document/d/1zSw9eaW3tlrdGxkclo9FsLvYxUvhAjRCR8_71EfRJR4/edit?usp=sharing[ACPI_RHCT_CMO] | DRAFT   | Add CMO structure in RHCT | Sunil V L|https://github.com/riscv-non-isa/riscv-acpi/issues/18[18]
+|https://docs.google.com/document/d/1zDainvcxD14eawsyc3y1s78zP7ruefyGzcsP1bBak3w/edit?usp=sharing[ACPI_MADT_AIA_PLIC] | ASWG_REVIEW   | Add AIA/PLIC interrupt controller structures in MADT | Sunil V L|https://github.com/riscv-non-isa/riscv-acpi/issues/17[17]
+|https://docs.google.com/document/d/1zSw9eaW3tlrdGxkclo9FsLvYxUvhAjRCR8_71EfRJR4/edit?usp=sharing[ACPI_RHCT_CMO_MMU] | ASWG_REVIEW   | Add CMO and MMU nodes in RHCT | Sunil V L|https://github.com/riscv-non-isa/riscv-acpi/issues/18[18]
 |===
 
 Possible Status for ECR
 
-* **DRAFT** : Under construction, not yet ready for RISCV community review
-
-* **RISCV_REVIEW** : ECR under RISCV Community review
+* **DRAFT** : ECR under RISCV Community review
 
 * **ASWG_REVIEW** : ECR approved by RISCV community and sent for the UEFI ASWG review.
 
