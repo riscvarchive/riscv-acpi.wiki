@@ -16,22 +16,19 @@ cd $WORK_DIR
 
 Then download all the required sources, which are:
 
-https://github.com/ventanamicro/qemu/tree/dev-upstream[qemu]
+https://github.com/ventanamicro/qemu/tree/riscv_acpi[qemu]
 
-https://github.com/ventanamicro/opensbi/tree/dev-upstream[opensbi]
+https://github.com/ventanamicro/opensbi/tree/riscv_acpi[opensbi]
 
-https://github.com/ventanamicro/edk2/tree/dev-upstream[edk2]
+https://github.com/ventanamicro/linux/tree/riscv_acpi[linux]
 
-https://github.com/ventanamicro/edk2-platforms/tree/dev-upstream[edk2-platforms]
-
-https://github.com/ventanamicro/linux/tree/dev-upstream[linux]
+https://github.com/tianocore/edk2[edk2]
 
 ----
-git clone --branch dev-upstream https://github.com/ventanamicro/qemu.git qemu
-git clone --branch dev-upstream https://github.com/ventanamicro/opensbi.git opensbi
-git clone --branch dev-upstream --recurse-submodules https://github.com/ventanamicro/edk2.git tianocore/edk2
-git clone --branch dev-upstream --recurse-submodules https://github.com/ventanamicro/edk2-platforms.git tianocore/edk2-platforms
-git clone --branch dev-upstream https://github.com/ventanamicro/linux.git linux
+git clone --branch riscv_acpi https://github.com/ventanamicro/qemu.git qemu
+git clone --branch riscv_acpi https://github.com/ventanamicro/opensbi.git opensbi
+git clone --branch riscv_acpi https://github.com/ventanamicro/linux.git linux
+git clone --recurse-submodule git@github.com:tianocore/edk2.git edk2
 ----
 
 # Building
@@ -50,17 +47,22 @@ make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- PLATFORM=generic
 
 Build EDK2 firmware for the RISC-V target.
 ----
-cd $WORK_DIR/tianocore
+cd $WORK_DIR
 export WORKSPACE=`pwd`
 export GCC5_RISCV64_PREFIX=/usr/bin/riscv64-linux-gnu-
-export PACKAGES_PATH=$WORKSPACE/edk2:$WORKSPACE/edk2-platforms
+export PACKAGES_PATH=$WORKSPACE/edk2
 export EDK_TOOLS_PATH=$WORKSPACE/edk2/BaseTools
 source edk2/edksetup.sh
 make -C edk2/BaseTools clean
 make -C edk2/BaseTools
 make -C edk2/BaseTools/Source/C
 source edk2/edksetup.sh BaseTools
-build -a RISCV64 -b RELEASE -D FW_BASE_ADDRESS=0x80200000 -D EDK2_PAYLOAD_OFFSET -p Platform/Qemu/RiscvVirt/RiscvVirt.dsc -t GCC5
+build -a RISCV64 --buildtarget RELEASE -p OvmfPkg/RiscVVirt/RiscVVirtQemu.dsc -t GCC5
+----
+
+Resize the EDK2 firmware image to 32M
+----
+truncate -s 32M Build/RiscVVirtQemu/RELEASE_GCC5/FV/RISCV_VIRT.fd
 ----
 
 Build Linux for the RISC-V target. 
@@ -96,21 +98,26 @@ sudo umount /tmp/mnt
 sudo losetup -D $loopdev
 ----
 
-
 # Running
+ACPI is supported on system with 3 different interrupt controllers. Just change the -machine option as below while running qemu.
+
+1) With APLIC and IMSIC: -machine virt,aia=aplic-imsic
+
+2) With APLIC only: -machine virt,aia=aplic
+
+3) With PLIC: -machine virt
 
 ## With virtio-blk disks
 ----
 $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
--machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,sscofpmf=true -smp 8  -m 2G  \
--bios $WORK_DIR/opensbi/build/platform/generic/firmware/fw_jump.elf \
--kernel $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
+-machine virt,aia=aplic-imsic -cpu rv64,sscofpmf=true -smp 8  -m 2G  \
+-bios $WORK_DIR/opensbi/build/platform/generic/firmware/fw_dynamic.bin \
+-drive file=$WORK_DIR/Build/RiscVVirtQemu/RELEASE_GCC5/FV/RISCV_VIRT.fd,if=pflash,format=raw,unit=1  \
 -drive file=$WORK_DIR/buildroot/output/images/rootfs.ext2,format=raw,id=hd0 \
 -device virtio-blk-device,drive=hd0 \
 -drive file=$WORK_DIR/efi.img,format=raw,id=hd1 \
 -device virtio-blk-device,drive=hd1 \
--device virtio-net-device,netdev=usernet \
--netdev user,id=usernet,hostfwd=tcp::9990-:22
+-netdev user,id=net0 -device virtio-net-device,netdev=net0
 ----
 At EFI Shell:
 
@@ -121,17 +128,16 @@ Shell> fs0:\Image root=/dev/vdb console=ttyS0 rootwait earlycon=uart8250,mmio,0x
 ## With virtio-scsi disks
 ----
 $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
--machine virt,aclint=on,aia=aplic-imsic,acpi=on -cpu rv64,sscofpmf=true -smp 8  -m 2G \
--bios $WORK_DIR/opensbi/build/platform/generic/firmware/fw_jump.elf \
--kernel $WORK_DIR/tianocore/Build/RiscvVirt/RELEASE_GCC5/FV/RISCVVIRT.fd  \
+-machine virt,aia=aplic-imsic -cpu rv64,sscofpmf=true -smp 8  -m 2G \
+-bios $WORK_DIR/opensbi/build/platform/generic/firmware/fw_dynamic.bin \
+-drive file=$WORK_DIR/Build/RiscVVirtQemu/RELEASE_GCC5/FV/RISCV_VIRT.fd,if=pflash,format=raw,unit=1  \
 -device virtio-scsi-pci,id=scsi0,num_queues=4 \
 -device scsi-hd,drive=drive0,bus=scsi0.0,channel=0,scsi-id=0,lun=0 \
 -drive file=$WORK_DIR/buildroot/output/images/rootfs.ext2,format=raw,if=none,id=drive0 \
 -device virtio-scsi-pci,id=scsi1,num_queues=4 \
 -device scsi-hd,drive=drive1,bus=scsi0.0,channel=0,scsi-id=1,lun=0 \
 -drive file=$WORK_DIR/efi.img,if=none,id=drive1 \
--device virtio-net-device,netdev=usernet \
--netdev user,id=usernet,hostfwd=tcp::9990-:22
+-netdev user,id=net0 -device virtio-net-device,netdev=net0
 ----
 
 At EFI Shell
