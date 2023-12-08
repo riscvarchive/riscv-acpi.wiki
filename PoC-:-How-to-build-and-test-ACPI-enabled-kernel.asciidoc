@@ -74,8 +74,8 @@ $WORK_DIR/qemu/build/qemu-system-riscv64 -nographic \
  -device usb-kbd \
  -numa node,mem=2G \
  -numa node,mem=2G \
- -blockdev node-name=pflash0,driver=file,read-only=on,filename=Build/RiscVVirtQemu/DEBUG_GCC5/FV/RISCV_VIRT_CODE.fd \
- -blockdev node-name=pflash1,driver=file,filename=Build/RiscVVirtQemu/DEBUG_GCC5/FV/RISCV_VIRT_VARS.fd \
+ -blockdev node-name=pflash0,driver=file,read-only=on,filename=Build/RiscVVirtQemu/RELEASE_GCC5/FV/RISCV_VIRT_CODE.fd \
+ -blockdev node-name=pflash1,driver=file,filename=Build/RiscVVirtQemu/RELEASE_GCC5/FV/RISCV_VIRT_VARS.fd \
  -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \
  -kernel linux/arch/riscv/boot/Image \
  -initrd rootfs.cpio \
