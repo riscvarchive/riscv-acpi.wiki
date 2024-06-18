@@ -13,6 +13,7 @@ Below Table should be updated whenever a new ECR needs to be created and taken t
 |https://drive.google.com/file/d/1nP3nFiH4jkPMp6COOxP6123DCZKR-tia/view?usp=sharing[ACPI_RHCT_ECR] | ASWG_APPROVED   | Add RHCT Table | Sunil V L | https://github.com/riscv-non-isa/riscv-acpi/issues/16[16]
 |https://drive.google.com/file/d/1oMGPyOD58JaPgMl1pKasT-VKsIKia7zR/view?usp=sharing[ACPI_MADT_AIA_PLIC] | ASWG_APPROVED   | Add AIA/PLIC interrupt controller structures in MADT | Sunil V L/ Andrei Warkentin|https://github.com/riscv-non-isa/riscv-acpi/issues/17[17]
 |https://drive.google.com/file/d/1sKbOa8m1UZw1JkquZYe3F1zQBN1xXsaf/view?usp=sharing[ACPI_RHCT_CMO_MMU] | ASWG_APPROVED   | Add CMO and MMU nodes in RHCT | Sunil V L|https://github.com/riscv-non-isa/riscv-acpi/issues/18[18]
+|https://drive.google.com/file/d/1YTdDx2IPm5IeZjAW932EYU-tUtgS08tX/view?usp=drive_link[ACPI_SRAT_RINTC_AFFINITY] | ASWG_APPROVED | Add RINTC affinity structure in SRAT | Haibo Xu |https://github.com/riscv-non-isa/riscv-acpi/issues/25[25]
 |===
 
 Possible Status for ECR
